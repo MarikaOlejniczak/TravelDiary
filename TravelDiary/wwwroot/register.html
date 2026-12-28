@@ -7,73 +7,76 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Rejestracja - Travel Diary</title>
+    <link rel="stylesheet" href="/css/layout.css?v=3">
+    <link rel="stylesheet" href="/css/ui-polish.css?v=1">
 </head>
-<body>
+<body class="td-auth">
+    <main class="td-auth-card">
 
-    <h1>🌍 TRAVEL DIARY</h1>
+        <a class="td-brand" href="/" aria-label="TravelDiary — strona główna">
+            <span class="td-brand-mark" aria-hidden="true"><i data-lucide="plane"></i></span>
+            <span class="td-brand-word">Travel<span>Diary</span></span>
+        </a>
 
-    <h2>Utwórz konto</h2>
+        <h1>Utwórz konto</h1>
 
-    <p>Dołącz do społeczności podróżników! ✈️</p>
 
-    <form id="registerForm">
 
-        <label for="userName">Nazwa użytkownika:</label>
-        <input type="text"
-               id="userName"
-               name="userName"
-               required>
+        <form id="registerForm">
 
-        <br><br>
+            <label for="userName">Nazwa użytkownika:</label>
+            <input type="text"
+                   id="userName"
+                   name="userName"
+                   required>
 
-        <label for="displayName">Nazwa wyświetlana:</label>
-        <input type="text"
-               id="displayName"
-               name="displayName"
-               required>
+            <label for="displayName">Nazwa wyświetlana:</label>
+            <input type="text"
+                   id="displayName"
+                   name="displayName"
+                   required>
 
-        <br><br>
+            <label for="email">Adres e-mail:</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   autocomplete="email"
+                   required>
 
-        <label for="email">Adres e-mail:</label>
-        <input type="email"
-               id="email"
-               name="email"
-               required>
+            <label for="password">Hasło:</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   autocomplete="new-password"
+                   required>
 
-        <br><br>
+            <label for="confirmPassword">Powtórz hasło:</label>
+            <input type="password"
+                   id="confirmPassword"
+                   name="confirmPassword"
+                   autocomplete="new-password"
+                   required>
 
-        <label for="password">Hasło:</label>
-        <input type="password"
-               id="password"
-               name="password"
-               autocomplete="new-password"
-               required>
+            <button type="submit">
+                Zarejestruj się
+            </button>
 
-        <br><br>
+        </form>
 
-        <label for="confirmPassword">Powtórz hasło:</label>
-        <input type="password"
-               id="confirmPassword"
-               name="confirmPassword"
-               autocomplete="new-password"
-               required>
+        <p id="message" role="status"></p>
 
-        <br><br>
+        <p>
+            Masz już konto?
+            <a href="/login.html">Zaloguj się</a>
+        </p>
 
-        <button type="submit">
-            Zarejestruj się
-        </button>
+        <a class="td-auth-back" href="/">Wróć do mapy</a>
+    </main>
+    <script src="/js/register.js"></script>
 
-    </form>
-
-    <p id="message" role="status"></p>
-
-    <p>
-        Masz już konto?
-        <a href="/login.html">Zaloguj się</a>
-    </p>
-
-    <script src="/register.js"></script>
-
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>
+                window.lucide?.createIcons();
+    </script>
 </body>
 </html>

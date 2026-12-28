@@ -7,63 +7,73 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Logowanie - Travel Diary</title>
+    <link rel="stylesheet" href="/css/layout.css?v=3">
+    <link rel="stylesheet" href="/css/ui-polish.css?v=1">
 </head>
-<body>
+<body class="td-auth">
+    <main class="td-auth-card">
 
-    <h1>🌍 TRAVEL DIARY</h1>
+        <a class="td-brand" href="/" aria-label="TravelDiary — strona główna">
+            <span class="td-brand-mark" aria-hidden="true"><i data-lucide="plane"></i></span>
+            <span class="td-brand-word">Travel<span>Diary</span></span>
+        </a>
 
-    <!-- Widok dla niezalogowanego użytkownika -->
-    <section id="loginSection">
+        <!-- Widok dla niezalogowanego użytkownika -->
+        <section id="loginSection">
 
-        <h2>Zaloguj się</h2>
+            <h1>Zaloguj się</h1>
 
-        <form id="loginForm">
+            <form id="loginForm">
 
-            <label for="email">Adres e-mail:</label>
-            <input type="email"
-                   id="email"
-                   name="email"
-                   required>
+                <label for="email">Adres e-mail:</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       autocomplete="email"
+                       required>
 
-            <br><br>
+                <label for="password">Hasło:</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       autocomplete="current-password"
+                       required>
 
-            <label for="password">Hasło:</label>
-            <input type="password"
-                   id="password"
-                   name="password"
-                   required>
+                <button type="submit">
+                    Zaloguj się
+                </button>
 
-            <br><br>
+            </form>
 
-            <button type="submit">
-                Zaloguj się
+            <p id="message" role="status"></p>
+
+            <p>
+                Nie masz jeszcze konta?
+                <a href="/register.html">Zarejestruj się</a>
+            </p>
+
+        </section>
+
+        <!-- Widok dla zalogowanego użytkownika -->
+        <section id="userSection" hidden>
+
+            <h2 id="welcomeMessage"></h2>
+
+            <p>Jesteś zalogowany. <a href="/">Przejdź do mapy</a>.</p>
+
+            <button id="logoutButton" type="button">
+                Wyloguj się
             </button>
 
-        </form>
+        </section>
 
-        <p id="message"></p>
+        <a class="td-auth-back" href="/">Wróć do mapy</a>
+    </main>
+    <script src="/js/login.js"></script>
 
-        <p>
-            Nie masz jeszcze konta?
-            <a href="#">Zarejestruj się</a>
-        </p>
-
-    </section>
-
-    <!-- Widok dla zalogowanego użytkownika -->
-    <section id="userSection" hidden>
-
-        <h2 id="welcomeMessage"></h2>
-
-        <p>Miło Cię znowu widzieć w Travel Diary! ✈️</p>
-
-        <button id="logoutButton" type="button">
-            Wyloguj się
-        </button>
-
-    </section>
-
-    <script src="/login.js"></script>
-
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>
+                window.lucide?.createIcons();
+    </script>
 </body>
 </html>

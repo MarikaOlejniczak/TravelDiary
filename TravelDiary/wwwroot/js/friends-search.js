@@ -1,5 +1,6 @@
 ﻿
 async function sendFriendRequest(receiverId, button) {
+    if (button.disabled) return;
     button.disabled = true;
     button.textContent = "Wysyłanie...";
 
@@ -14,6 +15,7 @@ async function sendFriendRequest(receiverId, button) {
         }
 
         const csrf = await csrfResponse.json();
+        if (!csrf?.token) throw new Error("Serwer nie zwrócił tokenu CSRF.");
 
         const response = await fetch(
             "/api/Friends/request/" +
@@ -27,27 +29,30 @@ async function sendFriendRequest(receiverId, button) {
             }
         );
 
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
 
         if (!response.ok) {
             throw new Error(
-                result.message || "Nie udało się wysłać zaproszenia."
+                result?.message || "Nie udało się wysłać zaproszenia."
             );
         }
 
-        button.textContent = "✅ Zaproszenie wysłane";
-        alert(result.message);
+        button.textContent = "Zaproszenie wysłane";
+        alert(result?.message || "Zaproszenie zostało wysłane.");
 
     } catch (error) {
         alert(error.message);
         console.error(error);
 
         button.disabled = false;
-        button.textContent = "💌 Zaproś do znajomych";
+        button.textContent = "Zaproś do znajomych";
     }
 }
 
+let searchGeneration = 0;
+
 async function searchUsers() {
+    const generation = ++searchGeneration;
     const query = document
         .getElementById("userSearch")
         .value
@@ -63,7 +68,7 @@ async function searchUsers() {
         return;
     }
 
-    status.textContent = "Szukam podróżników... 🔎";
+    status.textContent = "Szukam podróżników...";
 
     try {
         const response = await fetch(
@@ -82,6 +87,10 @@ async function searchUsers() {
         }
 
         const users = await response.json();
+        if (generation !== searchGeneration) return;
+        if (!Array.isArray(users)) {
+            throw new Error("API nie zwróciło listy użytkowników.");
+        }
 
         if (users.length === 0) {
             status.textContent = "Nie znaleziono użytkowników.";
@@ -95,19 +104,19 @@ async function searchUsers() {
             const card = document.createElement("div");
 
             const name = document.createElement("h3");
-            name.textContent = user.displayName;
+            name.textContent = user.displayName || user.userName || "Użytkownik";
 
             const username = document.createElement("p");
-            username.textContent = "@" + user.userName;
+            username.textContent = user.userName ? "@" + user.userName : "";
 
             const link = document.createElement("a");
             link.href = "/profile.html?id=" +
                 encodeURIComponent(user.id);
-            link.textContent = "👤 Zobacz profil";
+            link.textContent = "Zobacz profil";
 
             const inviteButton = document.createElement("button");
             inviteButton.type = "button";
-            inviteButton.textContent = "💌 Zaproś do znajomych";
+            inviteButton.textContent = "Zaproś do znajomych";
 
             inviteButton.addEventListener("click", () => {
                 sendFriendRequest(user.id, inviteButton);
@@ -118,6 +127,7 @@ async function searchUsers() {
         }
 
     } catch (error) {
+        if (generation !== searchGeneration) return;
         status.textContent =
             "Nie udało się wyszukać użytkowników.";
         console.error(error);
@@ -134,3 +144,10 @@ document.getElementById("userSearch")
             searchUsers();
         }
     });
+
+// Unieważnij poprzednie wyszukiwanie po zmianie zapytania.
+document.getElementById("userSearch").addEventListener("input", () => {
+    searchGeneration++;
+    document.getElementById("searchResults").replaceChildren();
+    document.getElementById("searchStatus").textContent = "Wpisz nazwę i wybierz Szukaj.";
+});

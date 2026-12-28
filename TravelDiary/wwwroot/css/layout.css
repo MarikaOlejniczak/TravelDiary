@@ -1,0 +1,227 @@
+﻿
+:root {
+    --td-bg: #edf4f2;
+    --td-ink: #20383e;
+    --td-muted: #617b80;
+    --td-accent: #087f85;
+    --td-turquoise: #16b8b2;
+    --td-line: #dbe8e5;
+    --td-active: #e7f8f5;
+}
+
+body {
+    margin: 0;
+    background: var(--td-bg);
+    color: var(--td-ink);
+    font-family: 'DM Sans', sans-serif;
+}
+
+    /* Główny układ aplikacji */
+
+    body .td-shell {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        min-height: 100vh;
+    }
+
+/* Menu boczne */
+
+.td-shell > .td-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    padding: 30px 20px;
+    background: white;
+    border-right: 1px solid var(--td-line);
+}
+
+/* Logo */
+
+.td-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 800 21px/1.2 'Manrope', sans-serif;
+    letter-spacing: -.9px;
+    color: var(--td-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    margin: 0 0 48px 6px;
+}
+
+.td-brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--td-turquoise);
+    color: white;
+    font-size: 22px;
+}
+
+.td-brand-word > span {
+    color: var(--td-turquoise);
+}
+
+/* Nawigacja */
+
+.td-nav-caption {
+    padding: 0 12px;
+    margin: 0 0 14px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: var(--td-muted);
+}
+
+.td-sidebar .td-nav {
+    display: grid;
+    gap: 6px;
+    align-items: stretch;
+}
+
+    .td-sidebar .td-nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 12px;
+        border-radius: 11px;
+        color: var(--td-muted);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        line-height: 1.3;
+    }
+
+.td-nav a > span {
+    width: 22px;
+    flex: 0 0 22px;
+    text-align: center;
+    font-size: 19px;
+}
+
+.td-sidebar .td-nav a:hover,
+.td-sidebar .td-nav a[aria-current="page"] {
+    color: var(--td-accent);
+    background: var(--td-active);
+}
+
+/* Główna zawartość */
+
+.td-shell > .main-content {
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Nagłówek */
+
+.td-shell .td-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 76px;
+    padding: 16px clamp(20px, 3vw, 54px);
+    background: #fff;
+    border-bottom: 1px solid var(--td-line);
+}
+
+.td-breadcrumb {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--td-muted);
+    white-space: nowrap;
+}
+
+    .td-breadcrumb > span {
+        padding: 0 9px;
+        color: #94a9a9;
+    }
+
+    .td-breadcrumb > strong {
+        color: var(--td-ink);
+    }
+
+.td-shell .page-content {
+    padding: 32px clamp(20px, 3vw, 54px);
+    max-width: none;
+    margin: 0;
+    width: 100%;
+}
+
+.td-shell :focus-visible {
+    outline: 3px solid #16b8b299;
+    outline-offset: 3px;
+}
+
+/* Responsywność */
+
+@media (max-width: 760px) {
+    body .td-shell {
+        display: block;
+    }
+
+    .td-shell > .td-sidebar {
+        position: static;
+        height: auto;
+        padding: 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--td-line);
+        overflow: visible;
+    }
+
+    .td-brand {
+        margin: 0 0 14px;
+    }
+
+    .td-nav-caption {
+        display: none;
+    }
+
+    .td-sidebar .td-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+        .td-sidebar .td-nav a {
+            font-size: 12px;
+            min-height: 40px;
+            padding: 8px 10px;
+            gap: 6px;
+        }
+
+    .td-nav a > span {
+        font-size: 16px;
+        width: 16px;
+        flex-basis: 16px;
+    }
+
+    .td-shell .td-topbar {
+        min-height: 55px;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .td-shell .page-content {
+        padding: 20px 16px;
+    }
+}
+
+.td-nav a > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.td-nav svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.8;
+}

@@ -39,7 +39,7 @@ function showUser(user) {
     userSection.hidden = false;
 
     welcomeMessage.textContent =
-        `Witaj, ${user.displayName || user.userName}! 🌍`;
+        `Witaj, ${user.displayName || user.userName}!`;
 }
 
 // Sprawdza, czy użytkownik jest zalogowany.
@@ -68,7 +68,11 @@ async function checkLogin() {
 loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value;
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
+
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
     message.textContent = "Trwa logowanie...";
@@ -105,6 +109,8 @@ loginForm.addEventListener("submit", async function (event) {
         console.error("Błąd logowania:", error);
         message.textContent =
             "Wystąpił błąd połączenia lub zabezpieczeń.";
+    } finally {
+        submitButton.disabled = false;
     }
 });
 
@@ -131,7 +137,7 @@ logoutButton.addEventListener("click", async function () {
         }
 
         showLogin();
-        message.textContent = "Wylogowano pomyślnie! 👋";
+        message.textContent = "Wylogowano pomyślnie.";
 
     } catch (error) {
         console.error("Błąd wylogowania:", error);

@@ -3,6 +3,12 @@
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
+const pluralRules = new Intl.PluralRules('pl');
+
+function countLabel(count, one, few, many) {
+    const category = pluralRules.select(count);
+    return `${count} ${category === 'one' ? one : category === 'few' ? few : many}`;
+}
 
 let profileMap = null;
 let profileMarkers = null;
@@ -23,6 +29,7 @@ async function getJson(path) {
 
 async function saveProfile(data) {
     const csrf = await getJson('/api/Csrf/token');
+    if (!csrf?.token) throw new Error('Serwer nie zwrócił tokenu CSRF.');
 
     const response = await fetch('/api/Users/me', {
         method: 'PUT',
@@ -75,15 +82,31 @@ function initializeMap() {
 
 
     profileMap = L.map('profileMap', {
-        scrollWheelZoom: false
+        scrollWheelZoom: true,
+        zoomControl: true,
+        doubleClickZoom: true,
+        dragging: true,
+        touchZoom: true
     }).setView([51.9194, 19.1451], 5);
+    profileMap.attributionControl.setPrefix(
+        '<a href="https://leafletjs.com">Leaflet</a>'
+    );
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
     }).addTo(profileMap);
 
-    profileMarkers = L.layerGroup().addTo(profileMap);
+    profileMarkers = (
+        typeof L.markerClusterGroup === 'function'
+            ? L.markerClusterGroup({
+                maxClusterRadius: 60,
+                showCoverageOnHover: false,
+                zoomToBoundsOnClick: true,
+                spiderfyOnMaxZoom: true
+            })
+            : L.layerGroup()
+    ).addTo(profileMap);
 }
 
 function renderMap(posts) {
@@ -111,7 +134,7 @@ function renderMap(posts) {
 
         const link = document.createElement('a');
         link.href = `#post-${post.id}`;
-        link.textContent = '📖 Zobacz ten wpis';
+        link.textContent = 'Zobacz wpis';
         link.style.display = 'block';
         link.style.marginTop = '8px';
 
@@ -142,11 +165,19 @@ function renderMap(posts) {
             .bindPopup(popup);
     }
 
+    const uniquePlaceCount = new Set(
+        points.map(([lat, lng]) =>
+            `${lat.toFixed(5)},${lng.toFixed(5)}`
+        )
+    ).size;
+
     $('placesCount').textContent =
-        `${points.length} ${points.length === 1 ? 'miejsce' : 'miejsc'}`;
+        countLabel(uniquePlaceCount, 'miejsce', 'miejsca', 'miejsc');
 
     $('mapHint').textContent = points.length
-        ? 'Kliknij pinezkę, aby zobaczyć wspomnienie.'
+        ? (typeof profileMarkers.zoomToShowLayer === 'function'
+            ? 'Kliknij pinezkę, aby zobaczyć wpis. Kliknij grupę, aby przybliżyć mapę.'
+            : 'Kliknij pinezkę, aby zobaczyć wpis.')
         : 'Ten podróżnik nie dodał jeszcze wpisów z lokalizacją.';
 
     if (points.length === 1) {
@@ -170,11 +201,11 @@ function renderPosts(posts) {
     grid.replaceChildren();
 
     $('postsCount').textContent =
-        `${posts.length} ${posts.length === 1 ? 'wpis' : 'wpisów'}`;
+        countLabel(posts.length, 'wpis', 'wpisy', 'wpisów');
 
     $('postsStatus').textContent = posts.length
         ? ''
-        : 'Ten podróżnik nie dodał jeszcze żadnych wpisów. ✈️';
+        : 'Ten podróżnik nie dodał jeszcze żadnych wpisów.';
 
     for (const post of posts) {
         const article = document.createElement('article');
@@ -197,7 +228,10 @@ function renderPosts(posts) {
             media.append(img);
         } else {
             media.classList.add('post-media-empty');
-            media.textContent = '🌴';
+            media.textContent = 'Brak zdjęcia';
+            media.style.fontSize = '14px';
+            media.style.fontWeight = '600';
+            media.style.color = '#617b80';
         }
 
         const content = document.createElement('div');
@@ -228,7 +262,7 @@ function renderPosts(posts) {
         const link = document.createElement('a');
         link.className = 'post-link';
         link.href = `#post-${post.id}`;
-        link.textContent = '📖 Otwórz wspomnienie →';
+        link.textContent = 'Otwórz wspomnienie';
 
         link.addEventListener('click', (event) => {
             event.preventDefault();
@@ -275,6 +309,47 @@ function renderPosts(posts) {
     }
 }
 
+
+// Statystyki podróżnika
+async function renderProfileStats(posts, isOwnProfile) {
+
+    const uniquePlaces = new Set();
+
+    for (const post of posts) {
+        if (validCoordinates(post)) {
+            const lat = Number(post.latitude).toFixed(5);
+            const lng = Number(post.longitude).toFixed(5);
+
+            uniquePlaces.add(`${lat},${lng}`);
+        }
+    }
+
+    const totalLikes = posts.reduce((sum, post) => {
+        return sum + (Number(post.likesCount) || 0);
+    }, 0);
+
+    $('statPlaces').textContent = uniquePlaces.size;
+    $('statPosts').textContent = posts.length;
+    $('statLikes').textContent = totalLikes;
+
+    $('statFriendsCard').hidden = !isOwnProfile;
+    $('profileStats').hidden = false;
+
+    if (isOwnProfile) {
+        try {
+            const friends = await getJson('/api/Friends');
+
+            $('statFriends').textContent =
+                Array.isArray(friends) ? friends.length : '—';
+
+        } catch (error) {
+            $('statFriends').textContent = '—';
+            console.error('Nie udało się pobrać liczby znajomych:', error);
+        }
+    }
+}
+
+
 async function loadProfile() {
     try {
         const me = await getJson('/api/Auth/me');
@@ -293,18 +368,18 @@ async function loadProfile() {
 
         $('bio').textContent =
             user.bio ||
-            'Jeszcze bez opisu — przygody mówią same za siebie!';
+            'Użytkownik nie dodał opisu.';
 
         const joinedDate = new Date(user.createdAt);
 
         $('joined').textContent =
             Number.isNaN(joinedDate.getTime())
                 ? ''
-                : '📅 W TravelDiary od ' +
+                : 'W TravelDiary od ' +
                 joinedDate.toLocaleDateString('pl-PL');
 
         $('avatar').textContent =
-            (user.displayName || user.userName || '🌍')
+            (user.displayName || user.userName || '?')
                 .trim()
                 .charAt(0)
                 .toUpperCase();
@@ -338,6 +413,12 @@ async function loadProfile() {
             );
 
             renderPosts(posts);
+
+            renderProfileStats(
+                posts,
+                String(user.id) === String(me.id)
+            );
+
             renderMap(posts);
         } catch (error) {
             $('postsStatus').textContent =
@@ -350,7 +431,7 @@ async function loadProfile() {
         }
     } catch (error) {
         $('status').textContent =
-            'Nie udało się wczytać profilu. Sprawdź, czy jesteś zalogowana.';
+            'Nie udało się wczytać profilu. Sprawdź, czy sesja jest aktywna.';
 
         $('postsStatus').textContent =
             'Nie można wczytać wpisów bez profilu.';
@@ -382,6 +463,7 @@ $('editForm').addEventListener('submit', async (event) => {
         'button[type="submit"]'
     );
 
+    if (button.disabled) return;
     button.disabled = true;
     $('saveStatus').textContent = 'Zapisywanie...';
 
@@ -395,16 +477,16 @@ $('editForm').addEventListener('submit', async (event) => {
 
         $('bio').textContent =
             result.bio ||
-            'Jeszcze bez opisu — przygody mówią same za siebie!';
+            'Użytkownik nie dodał opisu.';
 
         $('avatar').textContent =
-            (result.displayName || '🌍')
+            (result.displayName || '?')
                 .trim()
                 .charAt(0)
                 .toUpperCase();
 
         $('saveStatus').textContent =
-            'Profil został zapisany! 💚';
+            'Profil został zapisany.';
     } catch (error) {
         $('saveStatus').textContent = error.message;
         console.error(error);

@@ -23,6 +23,7 @@ registerForm.addEventListener("submit", async function (event) {
 
     const submitButton = registerForm.querySelector('button[type="submit"]');
 
+    if (submitButton.disabled) return;
     submitButton.disabled = true;
     message.textContent = "Trwa tworzenie konta...";
 
@@ -42,7 +43,7 @@ registerForm.addEventListener("submit", async function (event) {
         });
 
         // Odczytujemy odpowiedź serwera
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
 
         if (!response.ok) {
 
@@ -53,15 +54,21 @@ registerForm.addEventListener("submit", async function (event) {
                     .join(" ");
             } else {
                 message.textContent =
-                    data.message || "Nie udało się utworzyć konta.";
+                    data?.message || "Nie udało się utworzyć konta.";
             }
 
             return;
         }
 
+        if (!data || typeof data.message !== "string") {
+            message.textContent =
+                "Serwer nie zwrócił potwierdzenia rejestracji. Sprawdź, czy konto zostało utworzone.";
+            return;
+        }
+
         // Rejestracja zakończona sukcesem
         message.textContent =
-            "Konto zostało utworzone! Możesz się teraz zalogować. 🎉";
+            "Konto zostało utworzone. Możesz się teraz zalogować.";
 
         registerForm.reset();
 

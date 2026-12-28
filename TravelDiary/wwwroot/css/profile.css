@@ -745,3 +745,70 @@ button {
     flex-shrink: 0;
     cursor: pointer;
 }
+
+
+/* ===== STATYSTYKI PODRÓŻNIKA ===== */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #dbe8e5;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(24, 65, 69, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(24, 65, 69, 0.09);
+    }
+
+    .stat-card .stat-icon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        background: #e7f8f5;
+        border-radius: 13px;
+        font-size: 23px;
+    }
+
+    .stat-card strong {
+        font-family: 'Manrope', sans-serif;
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #087f85;
+    }
+
+    .stat-card > span:last-child {
+        color: #617b80;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+@media (max-width: 760px) {
+    .profile-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+        .stat-card strong {
+            font-size: 28px;
+        }
+}

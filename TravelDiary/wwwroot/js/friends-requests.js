@@ -1,6 +1,10 @@
-﻿
+﻿const pendingFriendRequests = new Set();
+
+
 async function respondToFriendRequest(requestId, action, button) {
     const isAccept = action === "accept";
+    const requestKey = String(requestId);
+    if (pendingFriendRequests.has(requestKey) || button.disabled) return;
 
     if (!confirm(
         isAccept
@@ -10,6 +14,13 @@ async function respondToFriendRequest(requestId, action, button) {
         return;
     }
 
+    pendingFriendRequests.add(requestKey);
+    const relatedButtons = Array.from(document.querySelectorAll(
+        "[data-accept-request], [data-reject-request]"
+    )).filter(item => item.dataset.acceptRequest === requestKey ||
+        item.dataset.rejectRequest === requestKey);
+    const previousStates = relatedButtons.map(item => [item, item.disabled]);
+    relatedButtons.forEach(item => { item.disabled = true; });
     button.disabled = true;
     button.textContent = "Przetwarzanie...";
 
@@ -24,6 +35,7 @@ async function respondToFriendRequest(requestId, action, button) {
         }
 
         const csrf = await csrfResponse.json();
+        if (!csrf?.token) throw new Error("Serwer nie zwrócił tokenu CSRF.");
 
         const response = await fetch(
             `/api/Friends/requests/${requestId}/${action}`,
@@ -36,15 +48,15 @@ async function respondToFriendRequest(requestId, action, button) {
             }
         );
 
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
 
         if (!response.ok) {
             throw new Error(
-                result.message || "Nie udało się odpowiedzieć na zaproszenie."
+                result?.message || "Nie udało się odpowiedzieć na zaproszenie."
             );
         }
 
-        alert(result.message);
+        alert(result?.message || (isAccept ? "Zaakceptowano zaproszenie." : "Odrzucono zaproszenie."));
 
         await Promise.all([
             loadFriends(),
@@ -55,10 +67,15 @@ async function respondToFriendRequest(requestId, action, button) {
         alert(error.message);
         console.error(error);
 
-        button.disabled = false;
-        button.textContent = isAccept
-            ? "✅ Akceptuj"
-            : "❌ Odrzuć";
+        previousStates.forEach(([item, wasDisabled]) => {
+            if (item.isConnected) item.disabled = wasDisabled;
+        });
+        if (button.isConnected) {
+            button.disabled = false;
+            button.textContent = isAccept ? "Akceptuj" : "Odrzuć";
+        }
+    } finally {
+        pendingFriendRequests.delete(requestKey);
     }
 }
 
